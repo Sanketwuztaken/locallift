@@ -9,7 +9,7 @@ window.LOCALLIFT = {
   // Payment link for the DIY Kit (Razorpay Payment Page). Leave "" to use UPI below instead.
   kitPaymentLink: "",
   // UPI ID that receives kit payments (a business QR's UPI ID is best). Leave "" to fall back to WhatsApp.
-  upiId: "",
+  upiId: "9810029538@ptsbi",
   // Name shown in the customer's UPI app.
   upiName: "LocalLift",
   // Prices shown on the site (rupees).
