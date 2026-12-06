@@ -6,8 +6,12 @@ window.LOCALLIFT = {
   email: "sanketsadh04@gmail.com",
   // Your city or area, shown on the home page. Example: "Jaipur"
   city: "Greater Noida",
-  // Payment link for the DIY Kit (Razorpay Payment Page or Instamojo link). Leave "" until you have it.
+  // Payment link for the DIY Kit (Razorpay Payment Page). Leave "" to use UPI below instead.
   kitPaymentLink: "",
+  // UPI ID that receives kit payments (a business QR's UPI ID is best). Leave "" to fall back to WhatsApp.
+  upiId: "",
+  // Name shown in the customer's UPI app.
+  upiName: "LocalLift",
   // Prices shown on the site (rupees).
   prices: { kit: 399, setup: 2999, setupLaunch: 1499, care: 699 }
 };
@@ -33,8 +37,21 @@ document.addEventListener("DOMContentLoaded", function () {
     if (link) { el.href = link; el.target = "_blank"; el.rel = "noopener"; }
     else { el.removeAttribute("href"); el.classList.add("pending"); el.title = "Add your WhatsApp number in config.js"; }
   });
+  var pay = document.getElementById("pay");
+  if (pay && c.upiId && !c.kitPaymentLink) {
+    var upi = "upi://pay?pa=" + encodeURIComponent(c.upiId) + "&pn=" + encodeURIComponent(c.upiName) +
+              "&am=" + c.prices.kit + "&cu=INR&tn=" + encodeURIComponent("LocalLift Kit");
+    pay.hidden = false;
+    pay.querySelectorAll("[data-ll-upi-link]").forEach(function (a) { a.href = upi; });
+    pay.querySelectorAll("[data-ll-upi-id]").forEach(function (s) { s.textContent = c.upiId; });
+    var proof = wa("Hi LocalLift, I paid for the Kit. My UPI reference (UTR) is: ");
+    pay.querySelectorAll("[data-ll-proof]").forEach(function (a) {
+      if (proof) { a.href = proof; a.target = "_blank"; a.rel = "noopener"; }
+    });
+  }
   document.querySelectorAll("[data-ll-buy]").forEach(function (el) {
     if (c.kitPaymentLink) { el.href = c.kitPaymentLink; el.target = "_blank"; el.rel = "noopener"; }
+    else if (c.upiId) { el.href = "#pay"; }
     else {
       var link = wa("Hi, I want to buy the LocalLift Kit.");
       if (link) { el.href = link; el.target = "_blank"; el.rel = "noopener"; }
