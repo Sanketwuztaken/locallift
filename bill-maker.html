@@ -1,0 +1,234 @@
+<!DOCTYPE html>
+<html lang="en-IN">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1">
+<title>Free Bill & Invoice Maker for Shops | फ्री बिल मेकर | LocalLift</title>
+<meta name="description" content="Make a clean bill or invoice for your shop in 1 minute. Free, no sign-up, works on your phone, prints or saves as PDF. Nothing leaves your device.">
+<style>
+  :root { --ink:#1d1d1f; --muted:#6b6b70; --line:#e3e3e6; --bg:#f7f7f5; --accent:#0b6e4f; }
+  * { box-sizing:border-box; }
+  body { margin:0; font:16px/1.5 system-ui,-apple-system,"Segoe UI",Roboto,sans-serif; color:var(--ink); background:var(--bg); }
+  header, main, footer { max-width:880px; margin:0 auto; padding:0 16px; }
+  header { padding-top:28px; }
+  h1 { font-size:1.7rem; margin:0 0 4px; }
+  .sub { color:var(--muted); margin:0 0 20px; }
+  .card { background:#fff; border:1px solid var(--line); border-radius:12px; padding:20px; margin-bottom:16px; }
+  .grid { display:grid; grid-template-columns:1fr 1fr; gap:12px; }
+  @media (max-width:640px){ .grid { grid-template-columns:1fr; } }
+  label { display:block; font-size:.85rem; color:var(--muted); margin-bottom:4px; }
+  input, textarea, select { width:100%; padding:9px 10px; border:1px solid var(--line); border-radius:8px; font:inherit; background:#fff; }
+  textarea { min-height:60px; }
+  table { width:100%; border-collapse:collapse; }
+  th, td { text-align:left; padding:6px 4px; border-bottom:1px solid var(--line); vertical-align:middle; }
+  th { font-size:.8rem; color:var(--muted); font-weight:600; }
+  td.num, th.num { text-align:right; }
+  .items input { padding:7px 8px; }
+  .items .qty, .items .price { width:90px; text-align:right; }
+  button { font:inherit; border-radius:8px; padding:9px 14px; cursor:pointer; border:1px solid var(--line); background:#fff; }
+  button.primary { background:var(--accent); color:#fff; border-color:var(--accent); }
+  button.x { border:none; background:none; color:var(--muted); font-size:1.1rem; padding:4px 8px; }
+  .row { display:flex; gap:8px; flex-wrap:wrap; align-items:center; }
+  .totals { margin-left:auto; max-width:300px; }
+  .totals div { display:flex; justify-content:space-between; padding:3px 0; }
+  .totals .grand { font-weight:700; font-size:1.15rem; border-top:2px solid var(--ink); margin-top:6px; padding-top:8px; }
+  .promo { border-left:4px solid var(--accent); }
+  footer { color:var(--muted); font-size:.85rem; padding-bottom:40px; }
+  /* Printed bill */
+  #bill { display:none; }
+  @media print {
+    body { background:#fff; }
+    header, main, footer { display:none !important; }
+    #bill { display:block; padding:24px; font-size:14px; }
+    #bill h2 { margin:0; font-size:22px; }
+    #bill .meta { display:flex; justify-content:space-between; margin:16px 0; }
+    #bill table th { color:#000; }
+  }
+</style>
+</head>
+<body>
+<header>
+  <h1>Free Bill &amp; Invoice Maker <span style="font-weight:400;color:var(--muted)">· फ्री बिल मेकर</span></h1>
+  <p class="sub">For shops, tutors, salons and freelancers. No sign-up. Your details stay on your device.<br>दुकान, ट्यूशन, सैलून के लिए। कोई साइन-अप नहीं। आपकी जानकारी आपके फ़ोन में ही रहती है।</p>
+</header>
+
+<main>
+  <section class="card">
+    <div class="grid">
+      <div><label for="shop">Your business name</label><input id="shop" placeholder="Sharma Electronics"></div>
+      <div><label for="shopContact">Phone / address</label><input id="shopContact" placeholder="98765 43210, Main Road, Jaipur"></div>
+      <div><label for="gstin">GSTIN (only if registered)</label><input id="gstin" placeholder="Leave blank if not GST-registered"></div>
+      <div><label for="upi">UPI ID (printed on bill)</label><input id="upi" placeholder="yourshop@okbank"></div>
+      <div><label for="customer">Customer name</label><input id="customer" placeholder="Customer name"></div>
+      <div><label for="billNo">Bill number</label><input id="billNo"></div>
+      <div><label for="billDate">Date</label><input id="billDate" type="date"></div>
+      <div><label for="currency">Currency symbol</label>
+        <select id="currency">
+          <option value="₹">₹ Rupee</option><option value="$">$ Dollar</option><option value="€">€ Euro</option>
+          <option value="£">£ Pound</option><option value="AED ">AED Dirham</option><option value="">None</option>
+        </select>
+      </div>
+    </div>
+  </section>
+
+  <section class="card">
+    <table class="items" aria-label="Items">
+      <thead><tr><th>Item</th><th class="num">Qty</th><th class="num">Price</th><th class="num">Amount</th><th></th></tr></thead>
+      <tbody id="rows"></tbody>
+    </table>
+    <div class="row" style="margin-top:10px"><button id="addRow">+ Add item</button></div>
+    <div class="row" style="margin-top:16px">
+      <div style="width:140px"><label for="taxRate">GST %</label><input id="taxRate" type="number" min="0" step="0.01" value="0"></div>
+      <div style="width:140px"><label for="discount">Discount (amount)</label><input id="discount" type="number" min="0" step="0.01" value="0"></div>
+      <div class="totals" id="totals"></div>
+    </div>
+    <p style="margin:10px 0 0;font-size:.85rem;color:var(--muted)">Not GST-registered? Keep GST at 0. Only registered businesses may charge GST.</p>
+    <div style="margin-top:12px"><label for="note">Note on bill</label><textarea id="note">Thank you for your business! / धन्यवाद, फिर आइए!</textarea></div>
+    <div class="row" style="margin-top:16px">
+      <button class="primary" id="print">Print / Save as PDF</button>
+      <button id="share">Copy for WhatsApp</button>
+      <button id="reset">New bill</button>
+      <span id="msg" role="status" style="color:var(--accent)"></span>
+    </div>
+  </section>
+
+  <section class="card promo">
+    <strong>Customers can't find your shop on Google?</strong>
+    <p style="margin:6px 0 0">The LocalLift Kit shows you how to set up your Google listing, a free website and WhatsApp auto-replies in one weekend. English and Hindi templates included. <a href="kit.html">See the kit</a></p>
+  </section>
+</main>
+
+<div id="bill"></div>
+
+<footer>Made by LocalLift. Free forever. Nothing you type is uploaded; your business details are saved only in this browser.</footer>
+
+<script>
+(function () {
+  const $ = id => document.getElementById(id);
+  const rowsEl = $('rows');
+  const SAVE_KEYS = ['shop', 'shopContact', 'gstin', 'upi', 'currency', 'taxRate', 'note'];
+
+  // Money is handled in cents to avoid floating-point errors.
+  const toCents = v => Math.round((parseFloat(v) || 0) * 100);
+  const fmt = c => $('currency').value + (c / 100).toLocaleString($('currency').value === '₹' ? 'en-IN' : undefined, { minimumFractionDigits: 2, maximumFractionDigits: 2 });
+  const esc = s => String(s).replace(/[&<>"']/g, ch => ({ '&':'&amp;', '<':'&lt;', '>':'&gt;', '"':'&quot;', "'":'&#39;' }[ch]));
+
+  function addRow(name = '', qty = 1, price = '') {
+    const tr = document.createElement('tr');
+    tr.innerHTML =
+      '<td><input class="name" placeholder="Item or service" aria-label="Item"></td>' +
+      '<td class="num"><input class="qty" type="number" min="0" step="any" aria-label="Quantity"></td>' +
+      '<td class="num"><input class="price" type="number" min="0" step="0.01" aria-label="Price"></td>' +
+      '<td class="num amt"></td>' +
+      '<td><button class="x" aria-label="Remove item">×</button></td>';
+    tr.querySelector('.name').value = name;
+    tr.querySelector('.qty').value = qty;
+    tr.querySelector('.price').value = price;
+    tr.querySelector('.x').onclick = () => { tr.remove(); if (!rowsEl.children.length) addRow(); calc(); };
+    rowsEl.appendChild(tr);
+    calc();
+  }
+
+  function items() {
+    return [...rowsEl.children].map(tr => {
+      const qty = parseFloat(tr.querySelector('.qty').value) || 0;
+      const price = toCents(tr.querySelector('.price').value);
+      return { name: tr.querySelector('.name').value.trim(), qty, price, amount: Math.round(qty * price), tr };
+    });
+  }
+
+  function calc() {
+    const list = items();
+    list.forEach(i => { i.tr.querySelector('.amt').textContent = fmt(i.amount); });
+    const subtotal = list.reduce((s, i) => s + i.amount, 0);
+    const discount = Math.min(toCents($('discount').value), subtotal);
+    const taxable = subtotal - discount;
+    const tax = Math.round(taxable * (parseFloat($('taxRate').value) || 0) / 100);
+    const total = taxable + tax;
+    $('totals').innerHTML =
+      `<div><span>Subtotal</span><span>${fmt(subtotal)}</span></div>` +
+      (discount ? `<div><span>Discount</span><span>−${fmt(discount)}</span></div>` : '') +
+      (tax ? `<div><span>GST (${esc($('taxRate').value)}%)</span><span>${fmt(tax)}</span></div>` : '') +
+      `<div class="grand"><span>Total</span><span>${fmt(total)}</span></div>`;
+    return { list: list.filter(i => i.name || i.amount), subtotal, discount, tax, total };
+  }
+
+  function save() {
+    try { SAVE_KEYS.forEach(k => localStorage.setItem('ll_' + k, $(k).value)); } catch (e) {}
+  }
+  function load() {
+    try { SAVE_KEYS.forEach(k => { const v = localStorage.getItem('ll_' + k); if (v !== null) $(k).value = v; }); } catch (e) {}
+  }
+
+  function nextBillNo() {
+    let n = 1;
+    try { n = parseInt(localStorage.getItem('ll_billCounter') || '0', 10) + 1; } catch (e) {}
+    return String(n).padStart(4, '0');
+  }
+  function useBillNo() {
+    try {
+      const n = parseInt($('billNo').value, 10);
+      if (!isNaN(n)) localStorage.setItem('ll_billCounter', String(n));
+    } catch (e) {}
+  }
+
+  function today() {
+    const d = new Date();
+    return new Date(d.getTime() - d.getTimezoneOffset() * 60000).toISOString().slice(0, 10);
+  }
+
+  function buildBill() {
+    const t = calc();
+    const rows = t.list.map(i =>
+      `<tr><td>${esc(i.name)}</td><td class="num">${i.qty}</td><td class="num">${fmt(i.price)}</td><td class="num">${fmt(i.amount)}</td></tr>`).join('');
+    $('bill').innerHTML =
+      `<h2>${esc($('shop').value || 'Bill')}</h2><div>${esc($('shopContact').value)}</div>` +
+      ($('gstin').value ? `<div>GSTIN: ${esc($('gstin').value)}</div>` : '') +
+      `<div class="meta"><div><strong>Bill to:</strong> ${esc($('customer').value || '-')}</div>` +
+      `<div><strong>Bill no:</strong> ${esc($('billNo').value)}<br><strong>Date:</strong> ${esc($('billDate').value)}</div></div>` +
+      `<table><thead><tr><th>Item</th><th class="num">Qty</th><th class="num">Price</th><th class="num">Amount</th></tr></thead><tbody>${rows}</tbody></table>` +
+      `<div class="totals" style="margin-top:12px">${$('totals').innerHTML}</div>` +
+      ($('upi').value ? `<p style="margin-top:16px"><strong>Pay by UPI:</strong> ${esc($('upi').value)}</p>` : '') +
+      `<p style="margin-top:24px">${esc($('note').value)}</p>`;
+  }
+
+  function asText() {
+    const t = calc();
+    const lines = [
+      $('shop').value || 'Bill', $('shopContact').value, $('gstin').value ? `GSTIN: ${$('gstin').value}` : '',
+      `Bill no: ${$('billNo').value}   Date: ${$('billDate').value}`,
+      $('customer').value ? `Customer: ${$('customer').value}` : '', '',
+      ...t.list.map(i => `${i.name || 'Item'} — ${i.qty} × ${fmt(i.price)} = ${fmt(i.amount)}`), '',
+      `Subtotal: ${fmt(t.subtotal)}`,
+      t.discount ? `Discount: −${fmt(t.discount)}` : '',
+      t.tax ? `GST (${$('taxRate').value}%): ${fmt(t.tax)}` : '',
+      `TOTAL: ${fmt(t.total)}`, $('upi').value ? `Pay by UPI: ${$('upi').value}` : '', '', $('note').value
+    ];
+    return lines.filter((l, i, a) => l !== '' || (a[i - 1] !== '' && i > 0)).join('\n').trim();
+  }
+
+  function flash(text) { $('msg').textContent = text; setTimeout(() => { $('msg').textContent = ''; }, 2500); }
+
+  $('addRow').onclick = () => addRow();
+  $('print').onclick = () => { buildBill(); useBillNo(); save(); window.print(); };
+  $('share').onclick = async () => {
+    const text = asText(); useBillNo(); save();
+    try { await navigator.clipboard.writeText(text); flash('Copied. Paste it into WhatsApp.'); }
+    catch (e) { window.prompt('Copy this bill:', text); }
+  };
+  $('reset').onclick = () => {
+    rowsEl.innerHTML = ''; addRow();
+    $('customer').value = ''; $('discount').value = 0;
+    $('billNo').value = nextBillNo(); $('billDate').value = today(); calc();
+  };
+  document.addEventListener('input', e => { calc(); if (SAVE_KEYS.includes(e.target.id)) save(); });
+  document.addEventListener('change', () => calc());
+
+  load();
+  $('billNo').value = nextBillNo();
+  $('billDate').value = today();
+  addRow();
+})();
+</script>
+</body>
+</html>
