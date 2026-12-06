@@ -3,7 +3,7 @@ window.LOCALLIFT = {
   // Your WhatsApp Business number: country code + number, digits only. Example: "919876543210"
   whatsapp: "919810029538",
   // Your business email for customers.
-  email: "",
+  email: "sanketsadh04@gmail.com",
   // Your city or area, shown on the home page. Example: "Jaipur"
   city: "Greater Noida",
   // Payment link for the DIY Kit (Razorpay Payment Page or Instamojo link). Leave "" until you have it.
