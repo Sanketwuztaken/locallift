@@ -1,0 +1,89 @@
+<!DOCTYPE html>
+<html lang="en-IN">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1">
+<title>Free Google Check for Your Shop | दुकान की फ्री Google जाँच | LocalLift</title>
+<meta name="description" content="10 quick questions show what your shop is missing on Google Maps, and how to fix each one for free. English and Hindi, no sign-up.">
+<link rel="stylesheet" href="site.css">
+<script src="config.js"></script>
+<meta property="og:title" content="Free Google Check for Your Shop | दुकान की फ्री Google जाँच | LocalLift">
+<meta property="og:description" content="10 quick questions show what your shop is missing on Google Maps, and how to fix each one for free. English and Hindi, no sign-up.">
+<meta property="og:type" content="website">
+<meta property="og:url" content="https://sanketwuztaken.github.io/locallift/shop-check.html">
+<meta property="og:image" content="https://sanketwuztaken.github.io/locallift/og.png">
+<meta name="twitter:card" content="summary_large_image">
+<link rel="canonical" href="https://sanketwuztaken.github.io/locallift/shop-check.html">
+</head>
+<body>
+<div class="wrap">
+  <nav>
+    <a class="brand" href="index.html">LocalLift</a>
+    <div class="links"><a href="poster-maker.html">QR poster maker</a><a href="bill-maker.html">Bill maker</a><a href="kit.html">DIY Kit</a></div>
+  </nav>
+  <header class="hero">
+    <h1>What is your shop missing on Google?</h1>
+    <p>Search your shop's name on Google Maps, then answer 10 questions. You get a score and a fix for every gap.</p>
+    <p class="hi" lang="hi">Google Maps पर अपनी दुकान का नाम खोजें, फिर 10 सवालों के जवाब दें। स्कोर और हर कमी का हल तुरंत मिलेगा।</p>
+  </header>
+  <main>
+    <form id="qs"></form>
+    <p class="err" id="err" role="status"></p>
+    <button class="btn primary" type="button" id="go">Show my score / स्कोर देखें</button>
+    <section id="out" hidden tabindex="-1">
+      <div class="card featured">
+        <p class="score" id="score"></p>
+        <h2 id="verdict"></h2>
+        <div id="fixes"></div>
+        <a class="btn primary" id="kit" href="kit.html">Fix it myself: kit for <span data-ll-price="kit">₹399</span></a>
+        <a class="btn" id="wa" href="#">Ask LocalLift to fix it</a>
+        <p class="hi">Nothing is sent to us unless you press the WhatsApp button. This is our own checklist, not a score from Google.</p>
+      </div>
+    </section>
+  </main>
+  <footer>
+    <a href="index.html">Home</a><a href="guides.html">Guides</a><a href="policies.html">Terms, refunds and privacy</a>
+    <p>© <span id="year"></span> LocalLift</p>
+  </footer>
+</div>
+<script>
+(function () {
+  // [short name, English, Hindi, fix]
+  var Q = [
+    ['Listing', 'Does your shop appear when you search its name on Google Maps?', 'क्या नाम खोजने पर दुकान Google Maps पर दिखती है?', 'Add it free at google.com/business. <a href="dukan-google-maps-par.html" lang="hi">हिंदी गाइड</a>'],
+    ['Verified', 'Can you edit the listing yourself (it is verified)?', 'क्या आप खुद लिस्टिंग बदल सकते हैं (वेरिफ़ाई है)?', 'Claim and verify it, usually with a short video. <a href="google-verification-video.html" lang="hi">वीडियो की गाइड</a>'],
+    ['Category', 'Is the main category specific, like "Mobile phone repair shop"?', 'क्या कैटेगरी सटीक है, जैसे "Mobile phone repair shop"?', 'Edit profile, then Category. Choose the one that says exactly what your shop is.'],
+    ['Name', 'Is the name exactly what is on your shop board?', 'क्या नाम वही है जो दुकान के बोर्ड पर है?', 'Use the real name only. Extra words such as "best" or "cheap" break Google\'s rules.'],
+    ['Hours', 'Are your opening hours correct, including holidays?', 'क्या समय और छुट्टियाँ सही लिखी हैं?', 'Edit profile, then Hours. Add special hours before every festival.'],
+    ['Photos', 'Are there at least 10 of your own photos, including the shop front?', 'क्या कम से कम 10 अपनी फ़ोटो हैं, बाहर की भी?', 'Take them today: the board, the entrance, inside, and your best products.'],
+    ['Services', 'Are your products or services listed with prices?', 'क्या सामान या सर्विस दाम के साथ लिखी हैं?', 'Add your top 10 with prices. Customers compare before they call.'],
+    ['Contact', 'Does the listing have a working phone number?', 'क्या लिस्टिंग पर चालू फ़ोन नंबर है?', 'Add the number you actually answer, then ring it once to test.'],
+    ['Reviews', 'Have you had a new review in the last 30 days?', 'क्या पिछले 30 दिन में नया रिव्यू आया?', 'Put a review QR on the counter. <a href="poster-maker.html#review">Make one free</a>'],
+    ['Replies', 'Do you reply to every review, good and bad?', 'क्या आप हर रिव्यू का जवाब देते हैं?', 'Reply within 2 days, politely. <a href="kharab-review-ka-jawab.html" lang="hi">जवाब के नमूने</a>']
+  ];
+  var $ = function (id) { return document.getElementById(id); };
+  $('qs').innerHTML = Q.map(function (q, i) {
+    return '<fieldset class="choice q"><legend>' + (i + 1) + '. ' + q[1] + '<br><span class="hi" style="font-weight:400" lang="hi">' + q[2] + '</span></legend>' +
+      ['Yes / हाँ', 'No / नहीं', 'Not sure / पता नहीं'].map(function (t, n) { return '<label><input type="radio" name="q' + i + '" value="' + (n === 0 ? 1 : 0) + '">' + t + '</label>'; }).join('') + '</fieldset>';
+  }).join('');
+  $('go').onclick = function () {
+    var miss = [];
+    for (var i = 0; i < Q.length; i++) {
+      var r = document.querySelector('[name=q' + i + ']:checked');
+      if (!r) { $('err').textContent = 'Please answer question ' + (i + 1) + '. / सवाल ' + (i + 1) + ' का जवाब दें।'; document.querySelector('[name=q' + i + ']').focus(); return; }
+      if (r.value === '0') miss.push(Q[i]);
+    }
+    $('err').textContent = '';
+    var s = Q.length - miss.length;
+    $('score').textContent = s + ' / 10';
+    $('verdict').textContent = s === 10 ? 'Nothing is missing. Keep posting and replying every week.' : 'Fix ' + (miss.length === 1 ? 'this 1 thing' : 'these ' + miss.length + ' things') + ', starting at the top.';
+    $('fixes').innerHTML = miss.length ? '<ol>' + miss.map(function (m) { return '<li><strong>' + m[0] + ':</strong> ' + m[3] + '</li>'; }).join('') + '</ol>' : '';
+    $('kit').hidden = s === 10;
+    var c = window.LOCALLIFT, t = 'Hi LocalLift, my shop scored ' + s + '/10 on the Google check.' + (miss.length ? ' Missing: ' + miss.map(function (m) { return m[0]; }).join(', ') + '.' : '') + ' Please tell me about the setup.';
+    $('wa').href = 'https://wa.me/' + c.whatsapp + '?text=' + encodeURIComponent(t); $('wa').target = '_blank'; $('wa').rel = 'noopener';
+    $('out').hidden = false; $('out').scrollIntoView({ block: 'start' }); $('out').focus({ preventScroll: true });
+  };
+})();
+</script>
+</body>
+</html>

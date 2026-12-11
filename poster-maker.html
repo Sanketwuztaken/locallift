@@ -1,0 +1,131 @@
+<!DOCTYPE html>
+<html lang="en-IN">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1">
+<title>Free UPI, Google Review & WhatsApp QR Poster Maker | फ्री QR पोस्टर | LocalLift</title>
+<meta name="description" content="Make a printable counter poster with your UPI, Google review or WhatsApp QR code. Free, no sign-up, English and Hindi. Nothing you type leaves your phone.">
+<link rel="stylesheet" href="site.css">
+<script src="config.js"></script>
+<script src="qr.js"></script>
+<meta property="og:title" content="Free UPI, Google Review & WhatsApp QR Poster Maker | फ्री QR पोस्टर | LocalLift">
+<meta property="og:description" content="Make a printable counter poster with your UPI, Google review or WhatsApp QR code. Free, no sign-up, English and Hindi. Nothing you type leaves your phone.">
+<meta property="og:type" content="website">
+<meta property="og:url" content="https://sanketwuztaken.github.io/locallift/poster-maker.html">
+<meta property="og:image" content="https://sanketwuztaken.github.io/locallift/og.png">
+<meta name="twitter:card" content="summary_large_image">
+<link rel="canonical" href="https://sanketwuztaken.github.io/locallift/poster-maker.html">
+</head>
+<body>
+<div class="wrap">
+  <nav>
+    <a class="brand" href="index.html">LocalLift</a>
+    <div class="links"><a href="shop-check.html">Free shop check</a><a href="bill-maker.html">Bill maker</a><a href="kit.html">DIY Kit</a></div>
+  </nav>
+  <header class="hero">
+    <h1>Make a QR poster for your counter</h1>
+    <p>For UPI payments, Google reviews or WhatsApp. Type your details, download, print.</p>
+    <p class="hi" lang="hi">UPI, Google रिव्यू या WhatsApp का QR पोस्टर बनाइए। बिल्कुल फ्री, कोई साइन-अप नहीं। आपकी जानकारी आपके फ़ोन में ही रहती है।</p>
+  </header>
+  <main class="tool">
+    <form id="f" novalidate>
+      <fieldset class="choice">
+        <legend>What is the QR for?</legend>
+        <label><input type="radio" name="kind" value="upi" checked>UPI payment</label>
+        <label><input type="radio" name="kind" value="review">Google review</label>
+        <label><input type="radio" name="kind" value="whatsapp">WhatsApp</label>
+      </fieldset>
+      <label for="shop">Shop name / दुकान का नाम</label>
+      <input type="text" id="shop" maxlength="60" autocomplete="organization" placeholder="Sharma Sweets">
+      <label for="val" id="valLabel">Your UPI ID</label>
+      <input type="text" id="val" autocapitalize="none" autocorrect="off" spellcheck="false" placeholder="yourshop@okbank">
+      <p class="hi" id="help" style="margin:6px 0 0"></p>
+      <p class="err" id="err" role="status"></p>
+      <button class="btn primary" type="button" id="dl" disabled>Download poster</button>
+      <button class="btn" type="button" id="pr" disabled>Print</button>
+      <p class="hi"><strong>Before you print:</strong> scan the poster once with your own phone and check that the right name opens.</p>
+    </form>
+    <div><canvas id="c" width="1240" height="1754" role="img" aria-label="Poster preview"></canvas></div>
+  </main>
+  <section>
+    <div class="card featured">
+      <h2>The QR works once customers find you</h2>
+      <p>Answer 10 quick questions to see what your shop is missing on Google. It's free, and you get the fixes straight away.</p>
+      <a class="btn primary" href="shop-check.html">Check my shop</a>
+    </div>
+  </section>
+  <section>
+    <h2>Questions</h2>
+    <details><summary>Where do I get my Google review link?</summary><p>Open Google on a computer, signed in to the account that manages your listing. Go to your Business Profile, then Read reviews, then Get more reviews, and copy the link. Google shows its own QR there too. Here's the <a href="google-review-qr.html" lang="hi">पूरी हिंदी गाइड</a>.</p></details>
+    <details><summary>Does LocalLift touch my payments?</summary><p>No. The QR holds only your UPI ID and shop name. Money goes straight from the customer to your bank account. The poster is made inside your browser and nothing is sent to us.</p></details>
+    <details><summary>Can I give a discount for a review?</summary><p>No. Google bans offering anything in return for reviews. Ask every customer honestly, and don't offer a reward.</p></details>
+  </section>
+  <footer>
+    <a href="index.html">Home</a><a href="guides.html">Guides</a><a href="policies.html">Terms, refunds and privacy</a>
+    <p>© <span id="year"></span> LocalLift</p>
+  </footer>
+</div>
+<script>
+(function () {
+  var $ = function (id) { return document.getElementById(id); };
+  var c = $('c'), x = c.getContext('2d');
+  var FONT = 'system-ui,-apple-system,"Segoe UI",Roboto,"Noto Sans Devanagari",sans-serif';
+  var K = {
+    upi: { color: '#0b4f8a', label: 'Your UPI ID', ph: 'yourshop@okbank', help: 'Find it in your UPI app under your profile or QR code.',
+      hi: 'यहाँ पेमेंट करें', en: 'Scan & pay with any UPI app', bad: 'That doesn\'t look like a UPI ID. It should look like name@bank.',
+      parse: function (v, shop) { return /^[a-z0-9._-]{2,}@[a-z][a-z0-9]{1,}$/i.test(v) ? { url: 'upi://pay?pa=' + v + '&pn=' + encodeURIComponent(shop || 'Shop') + '&cu=INR', foot: 'UPI ID: ' + v } : null; } },
+    review: { color: '#0b6e4f', label: 'Your Google review link', ph: 'https://g.page/r/.../review', help: 'Copy it from Read reviews, then Get more reviews, in your Business Profile.',
+      hi: 'हमारी सर्विस कैसी लगी?', en: 'Scan to review us on Google', bad: 'Paste the full Google link, starting with https://',
+      parse: function (v) { try { var u = new URL(v); return u.protocol === 'https:' && /(^|\.)(google\.[a-z.]+|g\.page|goo\.gl|g\.co)$/.test(u.hostname) ? { url: u.href, foot: 'सिर्फ़ 30 सेकंड · Takes 30 seconds' } : null; } catch (e) { return null; } } },
+    whatsapp: { color: '#12643b', label: 'Your WhatsApp number', ph: '98765 43210', help: '10-digit Indian mobile number.',
+      hi: 'WhatsApp पर ऑर्डर करें', en: 'Scan to message us', bad: 'Enter a 10-digit mobile number.',
+      parse: function (v) { var d = v.replace(/\D/g, '').replace(/^(0|91)(?=\d{10}$)/, ''); return /^[6-9]\d{9}$/.test(d) ? { url: 'https://wa.me/91' + d, foot: '+91 ' + d.slice(0, 5) + ' ' + d.slice(5) } : null; } }
+  };
+  var vals = { upi: '', review: '', whatsapp: '' }, kind = 'upi', ok = false;
+
+  function text(t, y, size, weight, color, max) {
+    do { x.font = weight + ' ' + size + 'px ' + FONT; size -= 4; } while (x.measureText(t).width > (max || 1080) && size > 24);
+    x.fillStyle = color; x.textAlign = 'center'; x.fillText(t, 620, y);
+  }
+  function draw() {
+    var k = K[kind], shop = $('shop').value.trim(), v = $('val').value.trim(), p = v ? k.parse(v, shop) : null;
+    ok = !!(p && shop);
+    $('err').textContent = v && !p ? k.bad : '';
+    x.fillStyle = '#fff'; x.fillRect(0, 0, 1240, 1754);
+    x.fillStyle = k.color; x.fillRect(0, 0, 1240, 400);
+    text(k.hi, 190, 104, 800, '#fff'); text(k.en, 310, 60, 500, '#fff');
+    text(shop || 'Your shop name', 530, 84, 800, shop ? '#1d1d1f' : '#b9b9bf');
+    if (p) LLQR.draw(x, p.url, 220, 590, 800);
+    else { x.strokeStyle = '#b9b9bf'; x.lineWidth = 4; x.setLineDash([18, 14]); x.strokeRect(260, 630, 720, 720); x.setLineDash([]); text('Your QR appears here', 1000, 44, 500, '#6b6b70'); }
+    if (p) text(p.foot, 1480, 54, 600, '#1d1d1f');
+    x.fillStyle = k.color; x.fillRect(80, 1600, 1080, 4);
+    text('Free poster: sanketwuztaken.github.io/locallift', 1670, 32, 500, '#5f5f66');
+    $('dl').disabled = $('pr').disabled = !ok;
+  }
+  function setKind(n) {
+    vals[kind] = $('val').value; kind = n; var k = K[n];
+    $('valLabel').textContent = k.label; $('val').placeholder = k.ph; $('help').textContent = k.help; $('val').value = vals[n];
+    $('val').inputMode = n === 'whatsapp' ? 'tel' : n === 'review' ? 'url' : 'email';
+    draw();
+  }
+  document.querySelectorAll('[name=kind]').forEach(function (r) { r.onchange = function () { setKind(r.value); }; });
+  $('shop').oninput = $('val').oninput = draw;
+  $('f').onsubmit = function (e) { e.preventDefault(); };
+  $('dl').onclick = function () {
+    c.toBlob(function (b) {
+      var a = document.createElement('a'); a.href = URL.createObjectURL(b); a.download = kind + '-qr-poster.png';
+      document.body.appendChild(a); a.click(); a.remove(); setTimeout(function () { URL.revokeObjectURL(a.href); }, 5000);
+    });
+  };
+  $('pr').onclick = function () {
+    var i = new Image(); i.id = 'printme'; i.onload = function () { window.print(); i.remove(); };
+    i.src = c.toDataURL(); document.body.appendChild(i);
+  };
+  var start = (location.hash || '').slice(1);
+  if (K[start]) document.querySelector('[value=' + start + ']').checked = true;
+  setKind(K[start] ? start : 'upi');
+})();
+</script>
+<style>#printme{display:none}@media print{@page{margin:0}body{background:#fff}.wrap{display:none}#printme{display:block;width:100%;height:auto}}</style>
+</body>
+</html>

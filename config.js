@@ -43,6 +43,8 @@ document.addEventListener("DOMContentLoaded", function () {
               "&am=" + c.prices.kit + "&cu=INR&tn=" + encodeURIComponent("LocalLift Kit");
     pay.hidden = false;
     pay.querySelectorAll("[data-ll-upi-link]").forEach(function (a) { a.href = upi; });
+    var qr = document.getElementById("payqr");
+    if (qr && window.LLQR) LLQR.draw(qr.getContext("2d"), upi, 0, 0, 440);
     pay.querySelectorAll("[data-ll-upi-id]").forEach(function (s) { s.textContent = c.upiId; });
     var proof = wa("Hi LocalLift, I paid for the Kit. My UPI reference (UTR) is: ");
     pay.querySelectorAll("[data-ll-proof]").forEach(function (a) {
